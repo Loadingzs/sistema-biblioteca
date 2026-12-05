@@ -344,34 +344,7 @@ public class LivrosForm extends JFrame {
         tableModel.setRowCount(0);
         
         try {
-            List<Livro> livros;
-            
-            if (pesquisa.isEmpty() || "Todos".equals(filtro)) {
-                livros = livrosDAO.listarLivros();
-            } else {
-                switch (filtro) {
-                    case "Título":
-                        livros = livrosDAO.buscarLivroPorTitulo(pesquisa);
-                        break;
-                    case "Autor":
-                        livros = livrosDAO.buscarLivroPorAutor(pesquisa);
-                        break;
-                    case "ISBN":
-                        // Método adicional que você pode implementar no DAO
-                        livros = livrosDAO.listarLivros(); // Placeholder
-                        break;
-                    case "Disponíveis":
-                        livros = livrosDAO.listarLivros();
-                        livros.removeIf(l -> !l.isDisponivel());
-                        break;
-                    case "Indisponíveis":
-                        livros = livrosDAO.listarLivros();
-                        livros.removeIf(Livro::isDisponivel);
-                        break;
-                    default:
-                        livros = livrosDAO.listarLivros();
-                }
-            }
+            List<Livro> livros = consultarLivros(livrosDAO, pesquisa, filtro);
             
             for (Livro livro : livros) {
                 Object[] row = {
@@ -395,6 +368,32 @@ public class LivrosForm extends JFrame {
         }
     }
     
+    static List<Livro> consultarLivros(LivrosDAO dao, String pesquisa, String filtro) {
+        if (pesquisa.isEmpty() || "Todos".equals(filtro)) {
+            return dao.listarLivros();
+        }
+        switch (filtro) {
+            case "Título":
+                return dao.buscarLivroPorTitulo(pesquisa);
+            case "Autor":
+                return dao.buscarLivroPorAutor(pesquisa);
+            case "ISBN":
+                return dao.buscarLivroPorISBN(pesquisa);
+            case "Disponíveis": {
+                List<Livro> livros = dao.listarLivros();
+                livros.removeIf(l -> !l.isDisponivel());
+                return livros;
+            }
+            case "Indisponíveis": {
+                List<Livro> livros = dao.listarLivros();
+                livros.removeIf(Livro::isDisponivel);
+                return livros;
+            }
+            default:
+                return dao.listarLivros();
+        }
+    }
+
     private void atualizarStatus(int total) {
         // Atualizar contador na status bar
         Container parent = getContentPane();
