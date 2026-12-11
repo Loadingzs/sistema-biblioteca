@@ -6,7 +6,7 @@ Projeto acadêmico em **Java Swing e MySQL** para praticar interfaces gráficas,
 
 | Módulo | Comportamento atual |
 | --- | --- |
-| Livros | Cadastro, consulta, edição e exclusão no MySQL; busca por título e autor |
+| Livros | Cadastro, consulta, edição e exclusão no MySQL; busca por título, autor e ISBN |
 | Usuários | Cadastro, consulta, edição e exclusão; busca por nome e e-mail |
 | Login | Tela demonstrativa que aceita campos preenchidos |
 | Empréstimos | Tabela com dados de exemplo; novo empréstimo ainda em desenvolvimento |
@@ -96,7 +96,22 @@ Há modelos em dois pacotes (`model` e `modelo`), um dos pontos tratados pela ve
 3. Faça o mesmo com um usuário de teste.
 4. Teste as buscas e a exclusão de registros de teste.
 
-Não há suíte de testes automatizados nesta versão.
+O filtro **ISBN** encaminha o texto à consulta por ISBN do DAO, em vez de listar todo o catálogo. O DAO já permite correspondência parcial; ao limpar o texto, a tela volta à listagem completa.
+
+## Testes da pesquisa de livros
+
+Com `javac` e `java` do mesmo JDK no PATH, execute a partir da raiz (PowerShell, Linux ou macOS):
+
+```bash
+javac -encoding UTF-8 -d .test-classes src/conexao/ConnectionFactory.java src/modelo/Livro.java src/dao/LivrosDAO.java src/biblioteca/view/LivrosForm.java tests/biblioteca/view/PesquisaLivrosTest.java
+java -Djava.awt.headless=true -cp .test-classes biblioteca.view.PesquisaLivrosTest
+```
+
+No PowerShell, coloque `'-Djava.awt.headless=true'` entre aspas simples.
+
+Os oito testes verificam o encaminhamento e os resultados da pesquisa: ISBN com e sem resultado, título, autor, Todos, texto vazio, disponibilidade com texto preenchido e filtro desconhecido. Usam um DAO falso, sem abrir janela ou conectar ao MySQL; falhas geram `AssertionError`, sem depender da opção `-ea`.
+
+A seleção da consulta fica em um método com acesso de pacote utilizado pela própria tela, permitindo testar essa regra sem criar um `JFrame`. A suíte não valida a execução SQL ou a interação visual e não compila as demais telas do projeto. Os arquivos gerados ficam em `.test-classes/`, fora do versionamento.
 
 ## Evolução do projeto
 
